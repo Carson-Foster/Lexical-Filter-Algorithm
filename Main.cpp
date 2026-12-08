@@ -1,0 +1,26 @@
+#include "Lexer.h"
+#include <cstring>
+#include <stdio.h>
+#include <math.h>
+
+char fcn_expr[] = "((-x+2.7)^(sin(x)/4.51))/(-tan((x-2)/(x+7.001))+4)";
+unsigned char expr_len = strlen(fcn_expr);
+
+int main()
+{
+
+    // max amount of tokens is expr_len; could do this then omit the unused ones
+    // so we don't need to use vectors:
+    token_struct *token_ary = new token_struct[expr_len];
+
+    unsigned char token_cnt = 0;
+    unsigned char node_cnt = 0;
+
+    tokenize_expr(token_ary, fcn_expr, expr_len, &token_cnt, &node_cnt);
+
+    printf("\nToken count = %d", token_cnt);
+
+    delete[] token_ary;
+
+    return 0;
+}
