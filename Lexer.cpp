@@ -123,6 +123,7 @@ bool tokenize_expr(token_struct *token_ary, char *fcn_expr, unsigned char expr_l
     signed char brckt_cnt = 0; // Ensures there are an equal number of
                                // opening and closing brackets.
     unsigned char j = 0;
+    unsigned char prev_oprtr_j = -1;
 
     unsigned char oprtr_cnt = 0;
 
@@ -131,9 +132,12 @@ bool tokenize_expr(token_struct *token_ary, char *fcn_expr, unsigned char expr_l
 
         if (is_letter(fcn_expr[i]) && fcn_expr[i] != 'x')
         {
+            token_ary[prev_oprtr_j].next_oprtr_i = j;
+            prev_oprtr_j = j;
 
             if (strncmp(&fcn_expr[i], "sin", 3) == 0)
             {
+
                 token_ary[j].token_type = SIN;
                 token_ary[j].UNARY = true;
                 token_ary[j].bracket_lvl = brckt_cnt;
@@ -193,6 +197,9 @@ bool tokenize_expr(token_struct *token_ary, char *fcn_expr, unsigned char expr_l
 
         else if (fcn_expr[i] == '-' && (j == 0 || token_ary[j - 1].BINARY == true || token_ary[j - 1].token_type == OPEN_BRACKET))
         {
+            token_ary[prev_oprtr_j].next_oprtr_i = j;
+            prev_oprtr_j = j;
+
             token_ary[j].token_type = NEG;
             token_ary[j].UNARY = true;
             token_ary[j].bracket_lvl = brckt_cnt;
@@ -205,6 +212,9 @@ bool tokenize_expr(token_struct *token_ary, char *fcn_expr, unsigned char expr_l
 
         else if (fcn_expr[i] == '+' && (j == 0 || token_ary[j - 1].BINARY == true || token_ary[j - 1].token_type == OPEN_BRACKET))
         {
+            token_ary[prev_oprtr_j].next_oprtr_i = j;
+            prev_oprtr_j = j;
+
             token_ary[j].token_type = POS;
             token_ary[j].UNARY = true;
             token_ary[j].bracket_lvl = brckt_cnt;
@@ -218,6 +228,9 @@ bool tokenize_expr(token_struct *token_ary, char *fcn_expr, unsigned char expr_l
 
         else if (is_binary_operator(fcn_expr[i]))
         {
+            token_ary[prev_oprtr_j].next_oprtr_i = j;
+            prev_oprtr_j = j;
+
             if (fcn_expr[i] == '^')
             {
                 token_ary[j].token_type = EXP;

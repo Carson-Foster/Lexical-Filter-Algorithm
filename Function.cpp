@@ -1,7 +1,8 @@
 #include "Function.h"
 
-unsigned char Function::recursive_token_parser(unsigned char j_init, unsigned char j_end, unsigned char i_init, unsigned char i_end, unsigned char fcn_cnt, oper_t *init_result_adr)
+unsigned char Function::recursive_token_parser(unsigned char j_init, unsigned char j_end, unsigned char i_init, unsigned char i_end, oper_t *init_result_adr)
 {
+    // Indexing variable to store the position of the next (same bracket level) operator in the node array:
     unsigned char nxt_node_j;
     // Indexing variable to store the current position in the node array (initialized to the first node):
     unsigned char node_j = j_init;
@@ -9,64 +10,63 @@ unsigned char Function::recursive_token_parser(unsigned char j_init, unsigned ch
     // Indexing variable to store the position of the root node in the current tree (initialized to the first node):
     unsigned char root_j = j_init;
 
+    // The index in the toxenized function array that corresponds to the next operator that we are comparing to the current one:
     unsigned char next_operator_i = i_init;
     // pointers to store the addresses that we want to assign the node results and operands to:
     oper_t *target_result_adr = init_result_adr;
-    oper_t *target_operand_adr = init_result_adr;
-    // oper_t *target_operand_adr = &node_ary[j_init].operands[0];
+    oper_t *target_operand_adr = &node_ary[j_init].operands[0];
+    if (j_init == j_end)
+        target_operand_adr = init_result_adr;
 
     // token_i stores the current position in the tokenized function expression array:
     for (unsigned char token_i = i_init; token_i < i_end; token_i++)
     {
         // if the current token is a variable or a constant:
-        if (fcn[token_i].token_type < 2)
+
+        if (fcn[token_i].token_type == CONSTANT)
         {
-            if (fcn[token_i].token_type == CONSTANT)
-            {
-                target_operand_adr->literal = fcn[token_i].constant;
-                if (j_init == j_end)
-                    target_result_adr->literal = fcn[token_i].constant;
-            }
-            else
-            {
-                target_operand_adr->variable = 'x';
-                if (j_init == j_end)
-                    target_result_adr->variable = 'x';
-            }
+            target_operand_adr->literal = fcn[token_i].constant;
         }
 
-        /* else if(fcn[token_i].UNARY) {
-             node_ary[node_j].op_token = fcn[token_i].token_type;
-             node_ary[node_j].result_adr = target_operand_adr;
-
-             target_operand_adr = &node_ary[node_j].operands[0];
-         }*/
+        else if (fcn[token_i].token_type == VARIABLE)
+        {
+            target_operand_adr->variable = 'x';
+        }
 
         // if the current token in the tokenized function array is an operator:
         else if (fcn[token_i].token_type >= 5)
         {
             node_ary[node_j].op_token = fcn[token_i].token_type;
             node_ary[node_j].result_adr = target_result_adr;
-            next_operator_i = token_i;
-            nxt_node_j = node_j;
-            while (next_operator_i < i_end)
+            // Unary operators can have either of their operands assigned; just make sure the evaluator checks to see which one
+            // has been assigned:
+            target_operand_adr = &node_ary[node_j].operands[1];
+            if (node_j == j_end)
+                break;
+
+            nxt_node_j = node_j + 1;
+            next_operator_i = fcn[token_i].next_oprtr_i;
+
+            while (1)
             {
-                next_operator_i += 1;
-                if (fcn[next_operator_i].token_type >= 5)
+
+                if (fcn[token_i].bracket_lvl == fcn[fcn[token_i].next_oprtr_i].bracket_lvl || next_operator_i == NULL)
                 {
-                    nxt_node_j++;
-                    if (fcn[next_operator_i].bracket_lvl == fcn[token_i].bracket_lvl)
-                    {
-                        break;
-                    }
+                    break;
                 }
+
+                next_operator_i = fcn[next_operator_i].next_oprtr_i;
+                nxt_node_j++;
             }
+
+            if (next_operator_i == NULL)
+                break;
+
             if (fcn[next_operator_i].token_type < node_ary[root_j].op_token)
             {
                 target_result_adr = node_ary[root_j].result_adr;
                 node_ary[root_j].result_adr = &(node_ary[nxt_node_j].operands[0]);
                 root_j = nxt_node_j;
-                target_operand_adr = &node_ary[node_j].operands[1];
             }
 
             else if (fcn[next_operator_i].token_type > node_ary[node_j].op_token)
@@ -74,16 +74,20 @@ unsigned char Function::recursive_token_parser(unsigned char j_init, unsigned ch
                 target_result_adr = &node_ary[node_j].operands[1];
                 target_operand_adr = &node_ary[nxt_node_j].operands[0];
             }
-            else if (next_operator_i < i_end)
+            else
             {
                 target_result_adr = node_ary[node_j].result_adr;
                 node_ary[node_j].result_adr = &node_ary[nxt_node_j].operands[0];
-                if (node_ary[node_j].op_token <= 50)
-                    target_operand_adr = &node_ary[node_j].operands[1];
             }
         }
         else if (fcn[token_i].token_type == OPEN_BRACKET)
         {
+
+            if (node_j == j_init)
+            {
+            }
         }
     }
+
+    return root_j;
 }

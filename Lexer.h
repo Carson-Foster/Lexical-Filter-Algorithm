@@ -1,5 +1,6 @@
 #ifndef LEXER_H
 #define LEXER_H
+#include "SDL3/SDL.h"
 
 enum token
 {
@@ -11,10 +12,15 @@ enum token
     ARCCOS = 50,
     ARCSIN = 45,
     ARCTAN = 40,
-    NEG = 35,
-    POS = 30,
+    EXP = 35,
 
-    EXP = 25,
+    // Despite being unary operators, unary neg/pos are essentially just multiplying the operand
+    // by negative/positive unity. Thus we rank its precedence lower than exponentiation. All
+    // other unary operators, since they are not short hand of binary operators, are ranked
+    // higher than exponentiation.
+    NEG = 30,
+    POS = 25,
+
     MULT = 20,
     DIVIDE = 15,
     ADD = 10,
@@ -37,6 +43,8 @@ struct token_struct
     char bracket_lvl = 0;
 
     float constant;
+
+    unsigned char next_oprtr_i = NULL;
 };
 
 bool tokenize_expr(token_struct *token_ary, char *fcn_expr, unsigned char expr_len, unsigned char *token_cnt, unsigned char *node_cnt);
