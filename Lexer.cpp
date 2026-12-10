@@ -106,6 +106,7 @@ bool is_num(char character)
 
 bool tokenize_expr(token_struct *token_ary, char *fcn_expr, unsigned char expr_len, unsigned char *token_cnt, unsigned char *node_cnt)
 {
+    unsigned char brckt_i_ary[256] = {0};
 
     bool unary_brckt_flag = false; // Ensures any unary (excluding unary negative)
                                    // operator is followed by an opening bracket.
@@ -123,7 +124,7 @@ bool tokenize_expr(token_struct *token_ary, char *fcn_expr, unsigned char expr_l
     signed char brckt_cnt = 0; // Ensures there are an equal number of
                                // opening and closing brackets.
     unsigned char j = 0;
-    unsigned char prev_oprtr_j = -1;
+    char prev_oprtr_j = -1;
 
     unsigned char oprtr_cnt = 0;
 
@@ -288,6 +289,7 @@ bool tokenize_expr(token_struct *token_ary, char *fcn_expr, unsigned char expr_l
         else if (fcn_expr[i] == '(')
         {
             token_ary[j].token_type = OPEN_BRACKET;
+            brckt_i_ary[brckt_cnt] = j;
             brckt_cnt++;
             printf("\ntoken_ary[%d] = OPEN_BRACKET", j);
 
@@ -298,6 +300,9 @@ bool tokenize_expr(token_struct *token_ary, char *fcn_expr, unsigned char expr_l
         {
             token_ary[j].token_type = CLOSED_BRACKET;
             brckt_cnt--;
+
+            token_ary[j].last_oprtr_j = oprtr_cnt;
+            token_ary[brckt_i_ary[brckt_cnt]].matching_bracket_i = j;
             printf("\ntoken_ary[%d] = CLOSED_BRACKET", j);
 
             j++;

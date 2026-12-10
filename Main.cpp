@@ -2,6 +2,7 @@
 #include <cstring>
 #include <stdio.h>
 #include <math.h>
+#include "Function.h"
 
 char fcn_expr[] = "((-x+2.7)^(sin(x)/4.51))/(-tan((x-2)/(x+7.001))+4)";
 unsigned char expr_len = strlen(fcn_expr);
@@ -18,9 +19,15 @@ int main()
 
     tokenize_expr(token_ary, fcn_expr, expr_len, &token_cnt, &node_cnt);
 
+    Function function;
+
+    function.init_fcn(token_cnt, node_cnt, token_ary);
+    function.recursive_token_parser(0, function.node_cnt, 0, function.tkn_cnt, nullptr);
+
     printf("\nToken count = %d", token_cnt);
 
     delete[] token_ary;
+    delete[] function.node_ary;
 
     return 0;
 }
