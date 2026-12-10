@@ -50,7 +50,7 @@ unsigned char Function::recursive_token_parser(unsigned char j_init, unsigned ch
             while (1)
             {
 
-                if (fcn[token_i].bracket_lvl == fcn[fcn[token_i].next_oprtr_i].bracket_lvl || next_operator_i == NULL)
+                if (fcn[token_i].bracket_lvl == fcn[next_operator_i].bracket_lvl || next_operator_i == NULL)
                 {
                     break;
                 }
@@ -83,9 +83,7 @@ unsigned char Function::recursive_token_parser(unsigned char j_init, unsigned ch
         else if (fcn[token_i].token_type == OPEN_BRACKET)
         {
 
-            if (node_j == j_init)
-            {
-            }
+            // Recursively parse the sub-expression within the brackets:
         }
     }
 
