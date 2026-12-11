@@ -47,6 +47,7 @@ unsigned char Function::recursive_token_parser(unsigned char j_init, unsigned ch
         {
             node_ary[node_j].op_token = fcn[token_i].token_type;
             node_ary[node_j].result_adr = target_result_adr;
+            
             // Unary operators can have either of their operands assigned; just make sure the evaluator checks to see which one
             // has been assigned:
             target_operand_adr = &node_ary[node_j].operands[1];
@@ -89,9 +90,14 @@ unsigned char Function::recursive_token_parser(unsigned char j_init, unsigned ch
                     target_result_adr = node_ary[node_j].result_adr;
                     node_ary[node_j].result_adr = &node_ary[nxt_node_j].operands[0];
                 }
-            }
-
-            node_j++;
+                 // j index updates to the next right adjacent operator node that is at the same bracket depth:
+                // (This will typically just be the next operator but if there is a bracketed expression
+                // such as x^(x+2)+7, node_j will point from ^ straight to +. Also, it is inside the 
+                // if (next_operator_i != -1 && node_j < j_end) statement because we only want to change
+                // node_j if there is another operator to go to:
+                
+                node_j = nxt_node_j;
+            }    
         }
         // else if (fcn[token_i].token_type == OPEN_BRACKET)
         // {
