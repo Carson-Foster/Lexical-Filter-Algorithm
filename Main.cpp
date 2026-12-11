@@ -4,7 +4,9 @@
 #include <math.h>
 #include "Function.h"
 
-char fcn_expr[] = "((-x+2.7)^(sin(x)/4.51))/(-tan((x-2)/(x+7.001))+4)";
+// Test this later: char fcn_expr[] = "((-x+2.7)^(sin(x)/4.51))/(-tan((x-2)/(x+7.001))+4)";
+char fcn_expr[] = "-x ^ 2 + 7 - x * 2.5";
+
 unsigned char expr_len = strlen(fcn_expr);
 
 int main()
@@ -22,12 +24,12 @@ int main()
     Function function;
 
     function.init_fcn(token_cnt, node_cnt, token_ary);
-    function.recursive_token_parser(0, function.node_cnt, 0, function.tkn_cnt, nullptr);
+    function.recursive_token_parser(0, function.node_cnt - 1, 0, function.tkn_cnt, nullptr);
 
     printf("\nToken count = %d", token_cnt);
 
     delete[] token_ary;
-    delete[] function.node_ary;
+    // delete[] function.node_ary;
 
     return 0;
 }

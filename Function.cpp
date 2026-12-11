@@ -18,6 +18,7 @@ unsigned char Function::recursive_token_parser(unsigned char j_init, unsigned ch
     // Indexing variable to store the position of the root node in the current tree (initialized to the first node):
     unsigned char root_j = j_init;
 
+    unsigned char precedence_score = 0;
     // The index in the toxenized function array that corresponds to the next operator that we are comparing to the current one:
     char next_operator_i = i_init;
     // pointers to store the addresses that we want to assign the node results and operands to:
@@ -68,8 +69,7 @@ unsigned char Function::recursive_token_parser(unsigned char j_init, unsigned ch
                 next_operator_i = fcn[next_operator_i].next_oprtr_i;
                 nxt_node_j++;
             }
-
-            if (next_operator_i == -1)
+            if (next_operator_i == -1 || node_j == j_end)
                 break;
 
             if (fcn[next_operator_i].token_type < node_ary[root_j].op_token)
@@ -92,14 +92,14 @@ unsigned char Function::recursive_token_parser(unsigned char j_init, unsigned ch
 
             node_j++;
         }
-        else if (fcn[token_i].token_type == OPEN_BRACKET)
-        {
+        // else if (fcn[token_i].token_type == OPEN_BRACKET)
+        // {
 
-            // Recursively parse the sub-expression within the brackets:
-            recursive_token_parser(node_j, fcn[fcn[token_i].matching_bracket_i].last_oprtr_j, token_i + 1, fcn[token_i].matching_bracket_i - 1, target_operand_adr);
-            token_i = fcn[token_i].matching_bracket_i + 1;
-            node_j = fcn[fcn[token_i].matching_bracket_i].last_oprtr_j + 1;
-        }
+        // Recursively parse the sub-expression within the brackets:
+        //      recursive_token_parser(node_j, fcn[fcn[token_i].matching_bracket_i].last_oprtr_j, token_i + 1, fcn[token_i].matching_bracket_i - 1, target_operand_adr);
+        //      token_i = fcn[token_i].matching_bracket_i + 1;
+        //      node_j = fcn[fcn[token_i].matching_bracket_i].last_oprtr_j + 1;
+        // }
     }
 
     return root_j;

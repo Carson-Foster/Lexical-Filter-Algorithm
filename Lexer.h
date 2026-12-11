@@ -46,9 +46,9 @@ struct token_struct
 
     char next_oprtr_i = -1;
 
-    char matching_bracket_i = -1;
+    // char matching_bracket_i = -1;
 
-    char last_oprtr_j = -1;
+    // char last_oprtr_j = -1;
 };
 
 bool tokenize_expr(token_struct *token_ary, char *fcn_expr, unsigned char expr_len, unsigned char *token_cnt, unsigned char *node_cnt);
