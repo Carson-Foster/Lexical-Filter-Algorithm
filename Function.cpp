@@ -69,25 +69,26 @@ unsigned char Function::recursive_token_parser(unsigned char j_init, unsigned ch
                 next_operator_i = fcn[next_operator_i].next_oprtr_i;
                 nxt_node_j++;
             }
-            if (next_operator_i == -1 || node_j == j_end)
-                break;
+            
+            if (next_operator_i != -1 && node_j < j_end) {
 
-            if (fcn[next_operator_i].token_type < node_ary[root_j].op_token)
-            {
-                target_result_adr = node_ary[root_j].result_adr;
-                node_ary[root_j].result_adr = &(node_ary[nxt_node_j].operands[0]);
-                root_j = nxt_node_j;
-            }
-
-            else if (fcn[next_operator_i].token_type > node_ary[node_j].op_token)
-            {
-                target_result_adr = &node_ary[node_j].operands[fcn[token_i].BINARY];
-                target_operand_adr = &node_ary[nxt_node_j].operands[0];
-            }
-            else
-            {
-                target_result_adr = node_ary[node_j].result_adr;
-                node_ary[node_j].result_adr = &node_ary[nxt_node_j].operands[0];
+                if (fcn[next_operator_i].token_type < node_ary[root_j].op_token)
+                {
+                    target_result_adr = node_ary[root_j].result_adr;
+                    node_ary[root_j].result_adr = &(node_ary[nxt_node_j].operands[0]);
+                    root_j = nxt_node_j;
+                }
+    
+                else if (fcn[next_operator_i].token_type > node_ary[node_j].op_token)
+                {
+                    target_result_adr = &node_ary[node_j].operands[fcn[token_i].BINARY];
+                    target_operand_adr = &node_ary[nxt_node_j].operands[0];
+                }
+                else
+                {
+                    target_result_adr = node_ary[node_j].result_adr;
+                    node_ary[node_j].result_adr = &node_ary[nxt_node_j].operands[0];
+                }
             }
 
             node_j++;
