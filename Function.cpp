@@ -1,10 +1,10 @@
 #include "Function.h"
 
-void Function::init_fcn(unsigned char token_cnt, unsigned char oprtr_cnt, token_struct *token_array)
+void Function::init_fcn(unsigned char token_cnt, unsigned char oprtr_cnt)
 {
     tkn_cnt = token_cnt;
     node_cnt = oprtr_cnt;
-    fcn = token_array;
+    fcn = new token_struct[token_cnt];
     node_ary = new Node[node_cnt];
 }
 
