@@ -29,7 +29,8 @@ int main()
     printf("\nToken count = %d", token_cnt);
 
     delete[] token_ary;
-    // delete[] function.node_ary;
+    delete[] function.node_ary;
+    delete[] function.fcn;
 
     return 0;
 }
