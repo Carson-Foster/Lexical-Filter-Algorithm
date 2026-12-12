@@ -1,10 +1,10 @@
 #include "Function.h"
 
-void Function::init_fcn(unsigned char token_cnt, unsigned char oprtr_cnt)
+void Function::init_fcn(unsigned char token_cnt, unsigned char oprtr_cnt, token_struct *function)
 {
     tkn_cnt = token_cnt;
     node_cnt = oprtr_cnt;
-    fcn = new token_struct[token_cnt];
+    fcn = function;
     node_ary = new Node[node_cnt];
 }
 
@@ -47,31 +47,22 @@ unsigned char Function::recursive_token_parser(unsigned char j_init, unsigned ch
         {
             node_ary[node_j].op_token = fcn[token_i].token_type;
             node_ary[node_j].result_adr = target_result_adr;
-            
+
             // Unary operators can have either of their operands assigned; just make sure the evaluator checks to see which one
             // has been assigned:
-            target_operand_adr = &node_ary[node_j].operands[1];
-            if (node_j == j_end)
-            {
-                break;
-            }
+            target_operand_adr = &node_ary[node_j].operands[fcn[token_i].BINARY];
 
             nxt_node_j = node_j + 1;
             next_operator_i = fcn[token_i].next_oprtr_i;
 
-            while (1)
+            while (fcn[token_i].bracket_lvl != fcn[next_operator_i].bracket_lvl && next_operator_i != -1)
             {
-
-                if (fcn[token_i].bracket_lvl == fcn[next_operator_i].bracket_lvl || next_operator_i == -1)
-                {
-                    break;
-                }
-
                 next_operator_i = fcn[next_operator_i].next_oprtr_i;
                 nxt_node_j++;
             }
-            
-            if (next_operator_i != -1 && node_j < j_end) {
+
+            if (next_operator_i != -1 && node_j < j_end)
+            {
 
                 if (fcn[next_operator_i].token_type < node_ary[root_j].op_token)
                 {
@@ -79,7 +70,7 @@ unsigned char Function::recursive_token_parser(unsigned char j_init, unsigned ch
                     node_ary[root_j].result_adr = &(node_ary[nxt_node_j].operands[0]);
                     root_j = nxt_node_j;
                 }
-    
+
                 else if (fcn[next_operator_i].token_type > node_ary[node_j].op_token)
                 {
                     target_result_adr = &node_ary[node_j].operands[fcn[token_i].BINARY];
@@ -90,14 +81,14 @@ unsigned char Function::recursive_token_parser(unsigned char j_init, unsigned ch
                     target_result_adr = node_ary[node_j].result_adr;
                     node_ary[node_j].result_adr = &node_ary[nxt_node_j].operands[0];
                 }
-                 // j index updates to the next right adjacent operator node that is at the same bracket depth:
+                // j index updates to the next right adjacent operator node that is at the same bracket depth:
                 // (This will typically just be the next operator but if there is a bracketed expression
-                // such as x^(x+2)+7, node_j will point from ^ straight to +. Also, it is inside the 
+                // such as x^(x+2)+7, node_j will point from ^ straight to +. Also, it is inside the
                 // if (next_operator_i != -1 && node_j < j_end) statement because we only want to change
                 // node_j if there is another operator to go to:
-                
+
                 node_j = nxt_node_j;
-            }    
+            }
         }
         // else if (fcn[token_i].token_type == OPEN_BRACKET)
         // {

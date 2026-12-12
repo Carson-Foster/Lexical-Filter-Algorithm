@@ -37,7 +37,7 @@ struct Function
 
     // Methods:
 
-    void init_fcn(unsigned char token_cnt, unsigned char node_cnt);
+    void init_fcn(unsigned char token_cnt, unsigned char node_cn, token_struct *function);
 
     // unsigned char config_node_ary(int node_cnt, int j_init, token_struct* fcn_expr, unsigned char fcn_cnt, oper_t *root_addr, unsigned char bracket_dpth);
 
