@@ -30,7 +30,7 @@ enum token
     OPEN_BRACKET = 2,
 
     VARIABLE = 1,
-    CONSTANT = 0
+    LITERAL = 0
 };
 
 struct token_struct
@@ -42,13 +42,14 @@ struct token_struct
 
     char bracket_lvl = 0;
 
-    float constant;
+    float literal;
 
-    char next_oprtr_i = -1;
+    char nxt_oprtr_j = 0;
 
-    // char matching_bracket_i = -1;
+    char r_brckt_j = 0;
 
-    // char last_oprtr_j = -1;
+    char rcrsive_k_init = 0;
+    char rcrsive_k_end = 0;
 };
 
 bool tokenize_expr(token_struct *token_ary, char *fcn_expr, unsigned char expr_len, unsigned char *token_cnt, unsigned char *node_cnt);

@@ -39,7 +39,5 @@ struct Function
 
     void init_fcn(unsigned char token_cnt, unsigned char node_cn, token_struct *function);
 
-    // unsigned char config_node_ary(int node_cnt, int j_init, token_struct* fcn_expr, unsigned char fcn_cnt, oper_t *root_addr, unsigned char bracket_dpth);
-
-    unsigned char recursive_token_parser(unsigned char j_init, unsigned char j_end, unsigned char i_init, unsigned char i_end, oper_t *target_result_adr);
+    unsigned char recursive_token_parser(unsigned char j_init, unsigned char j_end, unsigned char i_init, unsigned char i_end, oper_t *target_result_adr, unsigned char this_brckt_lvl);
 };
