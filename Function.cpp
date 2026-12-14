@@ -519,20 +519,20 @@ float Function::node_calc(float x_val, unsigned char node_k)
 
     switch (node_ary[node_k].op_token)
     {
-    case SUBTRACT:
-        return op1 - op2;
-        break;
-
     case ADD:
         return op1 + op2;
         break;
 
-    case DIVIDE:
-        return op1 / op2;
+    case SUBTRACT:
+        return op1 - op2;
         break;
 
-    case MULT:
+    case MULTIPLY:
         return op1 * op2;
+        break;
+
+    case DIVIDE:
+        return op1 / op2;
         break;
 
     case POS:

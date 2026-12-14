@@ -20,10 +20,10 @@ enum token
     NEG = 30,
     POS = 25,
 
-    MULT = 20,
-    DIVIDE = 15,
-    ADD = 10,
-    SUBTRACT = 5,
+    DIVIDE = 20,
+    MULTIPLY = 15,
+    SUBTRACT = 10,
+    ADD = 5,
 
     CLOSED_BRACKET = 3,
     OPEN_BRACKET = 2,
