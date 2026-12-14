@@ -12,6 +12,23 @@ Screen::Screen(const char *title, int width, int height, unsigned char render_sc
     window = SDL_CreateWindow(title, w, h, SDL_WINDOW_RESIZABLE | SDL_WINDOW_INPUT_FOCUS);
     renderer = SDL_CreateRenderer(window, NULL);
 
+    surface = SDL_LoadPNG(png_path);
+    if (surface == NULL)
+    {
+        SDL_Log("Couldn't create surface: %s", SDL_GetError());
+    }
+
+    texture = SDL_CreateTextureFromSurface(renderer, surface);
+    if (texture == NULL)
+    {
+        SDL_Log("Couldn't create texture from surface: %s", SDL_GetError());
+    }
+
+    title_rect.x = (int)(0.5 * width - 0.5 * texture->w);
+    title_rect.y = (int)(0.1 * height);
+    title_rect.w = (int)(texture->w);
+    title_rect.h = (int)(texture->h);
+
     if (!SDL_LoadWAV("./Audio Files/Pheonix Slowed Rare Hardstyle.wav", &spec, &wav_data, &wav_data_len))
     {
         SDL_Log("Couldn't load .wav file: %s", SDL_GetError());
@@ -23,17 +40,11 @@ Screen::Screen(const char *title, int width, int height, unsigned char render_sc
     }
 
     SDL_ResumeAudioStreamDevice(audio_stream);
-
-    surface = SDL_LoadBMP("./pixelTitle.bmp");
-
-    if (surface == nullptr)
-    {
-        printf("Failed to load .bmp file.\n");
-    }
 }
 
 Screen::~Screen()
 {
+    SDL_DestroyTexture(texture);
     SDL_free(wav_data);
     SDL_Quit();
 }
@@ -65,18 +76,13 @@ void Screen::render()
          graph_screen();
      }
      */
-    surface = SDL_GetWindowSurface(window);
     SDL_SetRenderDrawColor(renderer, 0xda, 0xd3, 0xca, 0xFF);
+    SDL_RenderClear(renderer);
 
-    if (nullptr != window_surface)
-    {
-        SDL_BlitSurface(surface, NULL, window_surface, NULL);
-        SDL_UpdateWindowSurface(window);
-    }
-    else
-    {
-        printf("windowSurface address invalid.");
-    }
+    SDL_SetRenderDrawColor(renderer, 0x8f, 0x80, 0x37, 0xFF);
+
+    SDL_RenderTexture(renderer, texture, NULL, &title_rect);
+    SDL_RenderDebugText(renderer, (int)title_rect.x, (int)(title_rect.y + 0.125 * h), subtitle);
 
     if (SDL_GetAudioStreamQueued(audio_stream) < (int)wav_data_len)
     {
@@ -95,10 +101,7 @@ void Screen::render()
         }
     }
 
-    SDL_SetRenderDrawColor(renderer, 0xda, 0xd3, 0xca, 0xFF);
-
-    // SDL_RenderClear(renderer);
-    // SDL_RenderPresent(renderer);
+    SDL_RenderPresent(renderer);
 }
 
 void Screen::main_loop()
