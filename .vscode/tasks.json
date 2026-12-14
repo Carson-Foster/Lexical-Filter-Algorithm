@@ -7,8 +7,9 @@
             "args": [
                 "-fdiagnostics-color=always",
                 "-g",
+                "-I${workspaceFolder}\\Resources Folder",
                 "${workspaceFolder}\\Main.cpp",
-                "${workspaceFolder}\\Function.cpp",
+                "${workspaceFolder}\\Resources Folder\\Function.cpp",
                 "-LD:\\SDL\\x86_64-w64-mingw32\\lib",
                 "-lSDL3",
                 "-ID:\\SDL\\x86_64-w64-mingw32\\include",
