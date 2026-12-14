@@ -5,53 +5,34 @@
 #define _USE_MATH_DEFINES
 #include <math.h>
 
+// Converts a digit-and-decimal-point substring to a float. The caller provides
+// the substring length; this helper does not parse a sign or exponent suffix.
 float cstr_to_flt(char *num, unsigned char num_len)
 {
 
-    // First we need to find where the decimal (if there is one) is in the array.
-    // The default is that we assume the decimal is to the right of the last
-    // number:
-
+    // If there is no decimal point, treat it as being after the final digit.
     unsigned char decimal_index = num_len;
-
-    // We also need to know the highest order (10^3, 10^6, 10^1 etc.) and
-    // the lowest order (10^0, 10^-4, etc.). This can be found by knowing
-    // where the decimal is located in the array. With the default case
-    // of decimal_index = num_len:
-
     float highest_order_exponent = num_len - 1;
 
-    // For example if we had '7000', num_len = 4  which gives
-    // highest_order_exponent = 4 - 1 = 3, which is correct.
-
-    // We then need to iterate through the array to find if there
-    // is a decimal present, and if there is, modify the 3 char
-    // variables introduced above to the proper values:
-
+    // Locate the decimal point to determine the place value of each digit.
     for (int char_i = 0; char_i < num_len; char_i++)
     {
 
         if (num[char_i] == '.')
         {
 
-            // Once the decimal has been found, perform the
-            // corrections and break out of the loop:
-
             decimal_index = char_i;
-
             highest_order_exponent = decimal_index - 1;
-
             break;
         }
     }
-    // This is the float we will return:
+
     float return_flt = 0.0;
-
-    // At this point we need to iterate through the fcn_expr again:
-
     float ctr = 0;
     float interim_flt = 0.0;
 
+    // Skip the decimal point and add each digit at its corresponding power
+    // of ten.
     for (int char_i = 0; char_i < num_len; char_i++)
     {
 
@@ -68,6 +49,8 @@ float cstr_to_flt(char *num, unsigned char num_len)
     return return_flt;
 }
 
+// Character checks used by tokenize_expr to recognize supported operators,
+// lowercase function names, digits, and decimal points.
 bool is_binary_operator(char character)
 {
     if (character == '+' || character == '-' || character == '*' || character == '/' || character == '^')
@@ -105,12 +88,15 @@ bool is_num(char character)
     }
 }
 
+// Scans the expression from left to right, appending tokens to fcn. Recognized
+// names include x, pi, e, and the supported lowercase math functions. Spaces
+// are skipped; operator and bracket metadata is recorded for the parser. The
+// caller must provide a sufficiently large fcn buffer.
 bool Function::tokenize_expr(char *fcn_expr, unsigned char expr_len)
 {
     char brckt_j_ary[128] = {0};
 
-    // Ensures there are an equal number of brackets,
-    // and also is used as the index in brckt_j_ary:
+    // Tracks the current nesting depth and indexes the opening-bracket table.
     char brckt_cnt = 0;
 
     bool unary_brckt_flag = false, close_brckt_flag = false, illegal_tkn_flag = false, illegal_char_flag = false;
@@ -374,22 +360,28 @@ bool Function::tokenize_expr(char *fcn_expr, unsigned char expr_len)
     return true;
 }
 
+// Constructs the operator-node tree for the supplied token range. Values and
+// variables are assigned to operand slots, while parenthesized ranges are
+// parsed recursively. Operator precedence is taken from the token values.
 unsigned char Function::recursive_token_parser(unsigned char k_init, unsigned char k_end, unsigned char j_init, unsigned char j_end, oper_t *init_result_adr, unsigned char this_brckt_lvl)
 {
-    // Indexing variable to store the position of the next (same bracket level) operator in the node array:
+    // Index of the next operator node at the current bracket depth.
     unsigned char nxt_node_k;
-    // Indexing variable to store the current position in the node array (initialized to the first node):
+    // Current position in the node array.
     unsigned char node_k = k_init;
 
-    // Indexing variable to store the position of the root node in the current tree (initialized to the first node):
-    unsigned char root_k = k_init;
+    // Root operator node for this recursive parse.
+    unsigned char root_k;
 
-    // The index in the toxenized function array that corresponds to the next operator that we are comparing to the current one:
+    // Token index of the next operator being compared.
     char nxt_oprtr_j = j_init;
-    // pointers to store the addresses that we want to assign the node results and operands to:
+
+    // Destination for this parse's result and the operand currently being set.
     oper_t *target_result_adr = init_result_adr;
     oper_t *target_operand_adr = init_result_adr;
 
+    // Find the first operator at this bracket depth and start with its
+    // left-hand operand. Operators inside nested brackets are skipped here.
     for (unsigned char tkn_cnt = j_init; tkn_cnt < j_end; tkn_cnt++)
     {
 
@@ -399,6 +391,7 @@ unsigned char Function::recursive_token_parser(unsigned char k_init, unsigned ch
             if (fcn[tkn_cnt].bracket_lvl == this_brckt_lvl)
             {
                 target_operand_adr = &node_ary[node_k].operands[0];
+                root_k = node_k;
                 break;
             }
             else
@@ -408,11 +401,9 @@ unsigned char Function::recursive_token_parser(unsigned char k_init, unsigned ch
         }
     }
 
-    // tkn_cnt stores the current position in the tokenized function expression array:
+    // Populate operand values and connect operator nodes across this token range.
     for (unsigned char tkn_cnt = j_init; tkn_cnt < j_end; tkn_cnt++)
     {
-        // if the current token is a variable or a literal:
-
         if (fcn[tkn_cnt].token_type == LITERAL)
         {
             target_operand_adr->literal = fcn[tkn_cnt].literal;
@@ -423,14 +414,13 @@ unsigned char Function::recursive_token_parser(unsigned char k_init, unsigned ch
             target_operand_adr->variable = 'x';
         }
 
-        // if the current token in the tokenized function array is an operator:
         else if (fcn[tkn_cnt].token_type >= 5)
         {
             node_ary[node_k].op_token = fcn[tkn_cnt].token_type;
             node_ary[node_k].result_adr = target_result_adr;
 
-            // Unary operators can have either of their operands assigned; just make sure the evaluator checks to see which one
-            // has been assigned:
+            // Binary operators receive their right operand here; unary
+            // operators use operand zero.
             target_operand_adr = &node_ary[node_k].operands[fcn[tkn_cnt].BINARY];
 
             nxt_node_k = node_k + 1;
@@ -462,19 +452,14 @@ unsigned char Function::recursive_token_parser(unsigned char k_init, unsigned ch
                     target_result_adr = node_ary[node_k].result_adr;
                     node_ary[node_k].result_adr = &node_ary[nxt_node_k].operands[0];
                 }
-                // j index updates to the next right adjacent operator node that is at the same bracket depth:
-                // (This will typically just be the next operator but if there is a bracketed expression
-                // such as x^(x+2)+7, node_k will point from ^ straight to +. Also, it is inside the
-                // if (nxt_oprtr_j != -1 && node_k < k_end) statement because we only want to change
-                // node_k if there is another operator to go to:
-
+                // Continue at the next operator found at this bracket depth.
                 node_k = nxt_node_k;
             }
         }
         else if (fcn[tkn_cnt].token_type == OPEN_BRACKET)
         {
 
-            // Recursively parse the sub-expression within the brackets:
+            // Parse the parenthesized expression into the current operand.
             recursive_token_parser(fcn[tkn_cnt].rcrsive_k_init, fcn[fcn[tkn_cnt].r_brckt_j].rcrsive_k_end, tkn_cnt + 1, fcn[tkn_cnt].r_brckt_j, target_operand_adr, this_brckt_lvl + 1);
             tkn_cnt = fcn[tkn_cnt].r_brckt_j;
             node_k = fcn[tkn_cnt].rcrsive_k_end + 1;
@@ -482,4 +467,138 @@ unsigned char Function::recursive_token_parser(unsigned char k_init, unsigned ch
     }
 
     return root_k;
+}
+
+// Walks from a root node through nodes whose results feed its operands,
+// assigning each node a layer used by eval_fcn to evaluate dependencies first.
+void Function::assign_node_lyrs(unsigned char root_k, unsigned char root_lvl)
+{
+
+    unsigned char lvl = root_lvl;
+    unsigned char k1 = 0;
+
+    node_ary[root_k].lyr = lvl;
+
+    lvl += 1;
+
+    for (unsigned char k = 0; k < node_cnt; k++)
+    {
+
+        if (node_ary[k].result_adr == &node_ary[root_k].operands[0] || node_ary[k].result_adr == &node_ary[root_k].operands[1])
+        {
+
+            k1 += 1;
+            assign_node_lyrs(k, lvl);
+
+            if (lvl > lwst_lyr)
+            {
+                lwst_lyr = lvl;
+            }
+            if (k1 == 2)
+            {
+                break;
+            }
+        }
+    }
+}
+
+// Applies the selected operation to this node's operands. An operand marked
+// as x is replaced with x_val; math functions are delegated to the math library.
+float Function::node_calc(float x_val, unsigned char node_k)
+{
+    float op1 = node_ary[node_k].operands[0].literal, op2 = node_ary[node_k].operands[1].literal;
+
+    if (node_ary[node_k].operands[0].variable == 'x')
+    {
+        op1 = x_val;
+    }
+    if (node_ary[node_k].operands[1].variable == 'x')
+    {
+        op2 = x_val;
+    }
+
+    switch (node_ary[node_k].op_token)
+    {
+    case SUBTRACT:
+        return op1 - op2;
+        break;
+
+    case ADD:
+        return op1 + op2;
+        break;
+
+    case DIVIDE:
+        return op1 / op2;
+        break;
+
+    case MULT:
+        return op1 * op2;
+        break;
+
+    case POS:
+        return op1;
+        break;
+
+    case NEG:
+        return -op1;
+        break;
+
+    case EXP:
+        return pow(op1, op2);
+        break;
+
+    case ARCTAN:
+        return atan(op1);
+        break;
+
+    case ARCSIN:
+        return asin(op1);
+        break;
+
+    case ARCCOS:
+        return acos(op1);
+        break;
+
+    case TAN:
+        return tan(op1);
+        break;
+
+    case LOG:
+        return log10(op1);
+        break;
+
+    case LN:
+        return log(op1);
+        break;
+
+    case SIN:
+        return sin(op1);
+        break;
+    case COS:
+        return cos(op1);
+        break;
+    default:
+        return 0.0;
+    }
+}
+
+// Evaluates non-root layers from deepest to shallowest, then evaluates and
+// returns the root node's value.
+float Function::eval_fcn(float x_val)
+{
+
+    unsigned char crnt_lyr = lwst_lyr;
+
+    for (; crnt_lyr > 0; crnt_lyr--)
+    {
+
+        for (unsigned char node_k = 0; node_k < node_cnt; node_k++)
+        {
+
+            if (node_ary[node_k].lyr == crnt_lyr)
+                node_ary[node_k].result_adr->literal = node_calc(x_val, node_k);
+        }
+    }
+
+    return node_calc(x_val, root_node_k);
 }

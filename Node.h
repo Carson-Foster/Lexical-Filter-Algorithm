@@ -1,5 +1,8 @@
 #pragma once
 
+// Token types for expression literals, variables, operators, and parentheses.
+// Operator values also encode precedence: larger values represent higher
+// precedence in the parser.
 enum token
 {
     COS = 75,
@@ -12,10 +15,8 @@ enum token
     ARCTAN = 40,
     EXP = 35,
 
-    // Despite being unary operators, unary neg/pos are essentially just multiplying the operand
-    // by negative/positive unity. Thus we rank its precedence lower than exponentiation. All
-    // other unary operators, since they are not short hand of binary operators, are ranked
-    // higher than exponentiation.
+    // Unary signs have lower precedence than exponentiation. The remaining
+    // operator values order the operations used when constructing the node tree.
     NEG = 30,
     POS = 25,
 
@@ -31,6 +32,9 @@ enum token
     LITERAL = 0
 };
 
+// Metadata for one token in the expression. Operator tokens carry flags and
+// links used by the parser; opening brackets carry indices for their matching
+// closing bracket and the enclosed node range.
 struct token_struct
 {
     token token_type;
@@ -50,6 +54,7 @@ struct token_struct
     char rcrsive_k_end = 0;
 };
 
+// One operand value: either a literal or the variable x.
 struct oper_t
 {
 
@@ -58,6 +63,9 @@ struct oper_t
     float literal = 0.0;
 };
 
+// One operation in the expression tree. result_adr identifies the operand
+// location where this node's evaluated value is stored; lyr records its depth
+// from the root.
 struct Node
 {
 
