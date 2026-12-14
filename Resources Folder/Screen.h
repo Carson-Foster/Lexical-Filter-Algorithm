@@ -6,6 +6,10 @@ struct Screen
     SDL_Window *window;
     SDL_Renderer *renderer;
     SDL_Event event;
+
+    SDL_Surface *surface;
+    SDL_Surface *window_surface;
+
     SDL_AudioStream *audio_stream;
     SDL_AudioSpec spec;
     Uint8 *wav_data = NULL;

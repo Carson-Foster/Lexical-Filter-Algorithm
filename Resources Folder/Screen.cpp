@@ -1,4 +1,5 @@
 #include "Screen.h"
+#include <stdio.h>
 
 Screen::Screen(const char *title, int width, int height, unsigned char render_scl)
 {
@@ -22,6 +23,13 @@ Screen::Screen(const char *title, int width, int height, unsigned char render_sc
     }
 
     SDL_ResumeAudioStreamDevice(audio_stream);
+
+    surface = SDL_LoadBMP("./pixelTitle.bmp");
+
+    if (surface == nullptr)
+    {
+        printf("Failed to load .bmp file.\n");
+    }
 }
 
 Screen::~Screen()
@@ -57,6 +65,18 @@ void Screen::render()
          graph_screen();
      }
      */
+    surface = SDL_GetWindowSurface(window);
+    SDL_SetRenderDrawColor(renderer, 0xda, 0xd3, 0xca, 0xFF);
+
+    if (nullptr != window_surface)
+    {
+        SDL_BlitSurface(surface, NULL, window_surface, NULL);
+        SDL_UpdateWindowSurface(window);
+    }
+    else
+    {
+        printf("windowSurface address invalid.");
+    }
 
     if (SDL_GetAudioStreamQueued(audio_stream) < (int)wav_data_len)
     {
@@ -77,8 +97,8 @@ void Screen::render()
 
     SDL_SetRenderDrawColor(renderer, 0xda, 0xd3, 0xca, 0xFF);
 
-    SDL_RenderClear(renderer);
-    SDL_RenderPresent(renderer);
+    // SDL_RenderClear(renderer);
+    // SDL_RenderPresent(renderer);
 }
 
 void Screen::main_loop()
