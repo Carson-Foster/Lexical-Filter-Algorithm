@@ -1,5 +1,6 @@
 #pragma once
 
+#include <SDL3/SDL.h>
 #include "./Node.h"
 
 struct Function
@@ -15,7 +16,7 @@ struct Function
 
     unsigned char node_cnt = 0;
 
-    unsigned char root_node_i = 0;
+    unsigned char root_node_k = 0;
 
     unsigned char lwst_lyr = 0;
 
@@ -37,7 +38,7 @@ struct Function
 
     // Methods:
 
-    void init_fcn(unsigned char token_cnt, unsigned char node_cn, token_struct *function);
+    bool tokenize_expr(char *fcn_expr, unsigned char expr_len);
 
     unsigned char recursive_token_parser(unsigned char j_init, unsigned char j_end, unsigned char i_init, unsigned char i_end, oper_t *target_result_adr, unsigned char this_brckt_lvl);
 };

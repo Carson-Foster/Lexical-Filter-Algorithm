@@ -8,7 +8,6 @@
                 "-fdiagnostics-color=always",
                 "-g",
                 "${workspaceFolder}\\Main.cpp",
-                "${workspaceFolder}\\Lexer.cpp",
                 "${workspaceFolder}\\Function.cpp",
                 "-LD:\\SDL\\x86_64-w64-mingw32\\lib",
                 "-lSDL3",
