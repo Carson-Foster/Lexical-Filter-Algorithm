@@ -10,6 +10,7 @@
                 "-I${workspaceFolder}\\Resources Folder",
                 "${workspaceFolder}\\Main.cpp",
                 "${workspaceFolder}\\Resources Folder\\Function.cpp",
+                "${workspaceFolder}\\Resources Folder\\Screen.cpp",
                 "-LD:\\SDL\\x86_64-w64-mingw32\\lib",
                 "-lSDL3",
                 "-ID:\\SDL\\x86_64-w64-mingw32\\include",
