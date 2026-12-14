@@ -250,11 +250,11 @@ bool Function::tokenize_expr(char *fcn_expr, unsigned char expr_len)
             }
             else if (fcn_expr[char_i] == '*')
             {
-                fcn[tkn_cnt].token_type = MULT;
+                fcn[tkn_cnt].token_type = MULTIPLY;
                 fcn[tkn_cnt].BINARY = true;
                 fcn[tkn_cnt].bracket_lvl = brckt_cnt;
 
-                printf("\ntoken_ary[%d] = MULT", tkn_cnt);
+                printf("\ntoken_ary[%d] = MULTIPLY", tkn_cnt);
 
                 tkn_cnt++;
             }
