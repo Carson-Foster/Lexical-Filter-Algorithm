@@ -26,15 +26,16 @@ struct Function
     float *x_vals;
     float *y_vals;
     SDL_FPoint *grph_pts;
-    unsigned char val_cnt;
+
     float grph_x_orign;
     float grph_y_orign;
 
     float fcn_area;
 
-    float dom_min;
-    float dom_max;
-    float h;
+    float dom_min = -1.5;
+    float dom_max = 4;
+    float h = 0.05;
+    unsigned int val_cnt = (dom_max - dom_min) / h;
 
     float range_min;
     float range_max;
@@ -55,4 +56,8 @@ struct Function
 
     // Evaluates one operator node using its stored operands and x_val.
     float node_calc(float x_val, unsigned char node_k);
+
+    void gen_graph_pts(float width, float height);
+
+    ~Function();
 };

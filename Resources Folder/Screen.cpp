@@ -12,23 +12,38 @@ Screen::Screen(const char *title, int width, int height, unsigned char render_sc
     window = SDL_CreateWindow(title, w, h, SDL_WINDOW_RESIZABLE | SDL_WINDOW_INPUT_FOCUS);
     renderer = SDL_CreateRenderer(window, NULL);
 
-    surface = SDL_LoadPNG(png_path);
+    surface = SDL_LoadPNG(title_png_path);
     if (surface == NULL)
     {
         SDL_Log("Couldn't create surface: %s", SDL_GetError());
     }
 
-    texture = SDL_CreateTextureFromSurface(renderer, surface);
-    if (texture == NULL)
+    title_texture = SDL_CreateTextureFromSurface(renderer, surface);
+    if (title_texture == NULL)
     {
-        SDL_Log("Couldn't create texture from surface: %s", SDL_GetError());
+        SDL_Log("Couldn't create title_texture from surface: %s", SDL_GetError());
     }
 
-    title_rect.x = (int)(0.5 * width - 0.5 * texture->w);
+    title_rect.x = (int)(0.5 * width - 0.5 * title_texture->w);
     title_rect.y = (int)(0.1 * height);
-    title_rect.w = (int)(texture->w);
-    title_rect.h = (int)(texture->h);
+    title_rect.w = (int)(title_texture->w);
+    title_rect.h = (int)(title_texture->h);
 
+    surface = SDL_LoadPNG(option1_png_path);
+    if (surface == NULL)
+    {
+        SDL_Log("Couldn't create surface: %s", SDL_GetError());
+    }
+
+    option1_texture = SDL_CreateTextureFromSurface(renderer, surface);
+    if (option1_texture == NULL)
+    {
+        SDL_Log("Couldn't create title_texture from surface: %s", SDL_GetError());
+    }
+    option1_rect.x = title_rect.x;
+    option1_rect.y = (int)(0.5 * height);
+    option1_rect.w = (int)(option1_texture->w);
+    option1_rect.h = (int)(option1_texture->h);
     if (!SDL_LoadWAV("./Audio Files/Pheonix Slowed Rare Hardstyle.wav", &spec, &wav_data, &wav_data_len))
     {
         SDL_Log("Couldn't load .wav file: %s", SDL_GetError());
@@ -44,7 +59,7 @@ Screen::Screen(const char *title, int width, int height, unsigned char render_sc
 
 Screen::~Screen()
 {
-    SDL_DestroyTexture(texture);
+    SDL_DestroyTexture(title_texture);
     SDL_free(wav_data);
     SDL_Quit();
 }
@@ -81,8 +96,9 @@ void Screen::render()
 
     SDL_SetRenderDrawColor(renderer, 0x8f, 0x80, 0x37, 0xFF);
 
-    SDL_RenderTexture(renderer, texture, NULL, &title_rect);
-    SDL_RenderDebugText(renderer, (int)title_rect.x, (int)(title_rect.y + 0.125 * h), subtitle);
+    SDL_RenderTexture(renderer, title_texture, NULL, &title_rect);
+    SDL_RenderTexture(renderer, option1_texture, NULL, &option1_rect);
+    SDL_RenderDebugText(renderer, (int)(title_rect.x), (int)((title_rect.y + 0.125 * h)), subtitle);
 
     if (SDL_GetAudioStreamQueued(audio_stream) < (int)wav_data_len)
     {

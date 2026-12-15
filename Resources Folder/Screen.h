@@ -7,10 +7,13 @@ struct Screen
     SDL_Renderer *renderer;
     SDL_Event event;
 
-    SDL_Texture *texture;
+    SDL_Texture *title_texture;
+    SDL_Texture *option1_texture;
     SDL_Surface *surface;
-    const char *png_path = "./Resources Folder/Title.png";
+    const char *title_png_path = "./Resources Folder/Title.png";
     SDL_FRect title_rect;
+    const char *option1_png_path = "./Resources Folder/Option1Graphic.png";
+    SDL_FRect option1_rect;
     const char *subtitle = "A function graphing application      -       v0.2";
 
     SDL_AudioStream *audio_stream;

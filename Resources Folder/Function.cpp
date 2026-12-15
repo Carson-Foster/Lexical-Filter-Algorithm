@@ -602,3 +602,22 @@ float Function::eval_fcn(float x_val)
 
     return node_calc(x_val, root_node_k);
 }
+
+void Function::gen_graph_pts(float width, float height)
+{
+    x_vals = new float[val_cnt + 1];
+    y_vals = new float[val_cnt + 1];
+
+    for (float i = 0.0; i < val_cnt + 1; i += 1.0)
+    {
+        x_vals[(int)i] = dom_min + i * h;
+        y_vals[(int)i] = eval_fcn(x_vals[(int)i]);
+        printf("\nf(%f) = %f", x_vals[(int)i], y_vals[(int)i]);
+    }
+}
+
+Function::~Function()
+{
+    delete[] x_vals;
+    delete[] y_vals;
+}

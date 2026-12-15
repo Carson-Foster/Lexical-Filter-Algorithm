@@ -12,13 +12,14 @@
 
 // Example expression evaluated by this small driver program.
 // char fcn_expr[] = "((-x+2.7)^(sin(pi*x)/4.51))/(-tan((x-2)/(x+7.001))+4)";
+char fcn_expr[] = "1-e^(-x)*sin(4*x)";
 // char fcn_expr[] = "e^(-0.5*x)*sin(x + pi/2)";
-char fcn_expr[] = "(x)";
+// char fcn_expr[] = "(x)";
 unsigned char expr_len = strlen(fcn_expr);
 
 int main()
 {
-    Screen screen("Ordinate - v0.2", 1080, 540, 1);
+    Screen screen("Ordinate - v0.2", 1080, 540, 2);
 
     // Allocate the token buffer before tokenization.
     screen.fcn_obj.fcn = new token_struct[expr_len + 1];
@@ -39,10 +40,10 @@ int main()
 
     screen.fcn_obj.assign_node_lyrs(screen.fcn_obj.root_node_k, 0);
 
-    // Evaluate the expression at the sample x value.
-    printf("\nf(2.5) = %f", screen.fcn_obj.eval_fcn(2.5));
+    screen.fcn_obj.gen_graph_pts(screen.w, screen.h);
 
     screen.main_loop();
+
     // Release the buffers allocated by this driver.
     delete[] screen.fcn_obj.node_ary;
     delete[] screen.fcn_obj.fcn;
